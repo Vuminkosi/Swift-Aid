@@ -85,7 +85,9 @@ public sealed class SurveillanceMapDetailsEndpointTests
             options.DefaultChallengeScheme = IdentityConstants.ApplicationScheme;
         }).AddScheme<AuthenticationSchemeOptions, TestAuthenticationHandler>(IdentityConstants.ApplicationScheme, _ => { })
           .AddScheme<AuthenticationSchemeOptions, TestAuthenticationHandler>(OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme, _ => { });
-        builder.Services.AddAuthorization();
+        builder.Services.AddAuthorization(options => options.AddPolicy("SwiftAidStaffApi", policy =>
+            policy.AddAuthenticationSchemes(IdentityConstants.ApplicationScheme,
+                OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme).RequireAuthenticatedUser()));
         builder.Services.AddSingleton<ISurveillanceMapDetailsRequest>(service);
         var app = builder.Build();
         app.UseAuthentication();

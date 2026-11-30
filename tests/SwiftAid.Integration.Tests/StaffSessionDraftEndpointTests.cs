@@ -174,7 +174,9 @@ public sealed class StaffSessionDraftEndpointTests
             options.DefaultChallengeScheme = IdentityConstants.ApplicationScheme;
         }).AddScheme<AuthenticationSchemeOptions, TestAuthenticationHandler>(IdentityConstants.ApplicationScheme, _ => { })
           .AddScheme<AuthenticationSchemeOptions, TestAuthenticationHandler>(OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme, _ => { });
-        builder.Services.AddAuthorization();
+        builder.Services.AddAuthorization(options => options.AddPolicy("SwiftAidStaffApi", policy =>
+            policy.AddAuthenticationSchemes(IdentityConstants.ApplicationScheme,
+                OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme).RequireAuthenticatedUser()));
         builder.Services.AddSingleton<IStaffSessionEditorReadRequest>(access);
         builder.Services.AddSingleton<IWorkspaceAccessRequest>(access);
         builder.Services.AddSingleton<ICommunitySessionService>(commands);

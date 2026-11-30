@@ -50,9 +50,7 @@ public sealed class ManagedCaseRegistrationEndpointTests
             candidate => candidate.RoutePattern.RawText == "/api/v1/cases");
 
         var authorization = Assert.Single(endpoint.Metadata.GetOrderedMetadata<IAuthorizeData>());
-        Assert.Equal(
-            string.Join(",", IdentityConstants.ApplicationScheme, OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme),
-            authorization.AuthenticationSchemes);
+        Assert.Equal("SwiftAidStaffApi", authorization.Policy);
         Assert.Equal(64L * 1024, endpoint.Metadata.GetMetadata<IRequestSizeLimitMetadata>()?.MaxRequestBodySize);
     }
 
@@ -476,7 +474,9 @@ internal sealed class TestEndpointHost : IAsyncDisposable
                 IdentityConstants.ApplicationScheme, _ => { })
             .AddScheme<AuthenticationSchemeOptions, TestAuthenticationHandler>(
                 OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme, _ => { });
-        builder.Services.AddAuthorization();
+        builder.Services.AddAuthorization(options => options.AddPolicy("SwiftAidStaffApi", policy =>
+            policy.AddAuthenticationSchemes(IdentityConstants.ApplicationScheme,
+                OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme).RequireAuthenticatedUser()));
 
         var processor = new TestRegistrationProcessor();
         builder.Services.AddSingleton<IManagedCaseRegistrationProcessor>(processor);

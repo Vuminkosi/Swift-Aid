@@ -146,7 +146,9 @@ public sealed class StaffSessionEditorReadEndpointTests
             options.DefaultChallengeScheme = IdentityConstants.ApplicationScheme;
         }).AddScheme<AuthenticationSchemeOptions, TestAuthenticationHandler>(IdentityConstants.ApplicationScheme, _ => { })
           .AddScheme<AuthenticationSchemeOptions, TestAuthenticationHandler>(OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme, _ => { });
-        builder.Services.AddAuthorization();
+        builder.Services.AddAuthorization(options => options.AddPolicy("SwiftAidStaffApi", policy =>
+            policy.AddAuthenticationSchemes(IdentityConstants.ApplicationScheme,
+                OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme).RequireAuthenticatedUser()));
         builder.Services.AddSingleton<IStaffSessionEditorReadRequest>(service);
         builder.Services.AddSingleton<IWorkspaceAccessRequest>(service);
         var app = builder.Build();
@@ -168,7 +170,9 @@ public sealed class StaffSessionEditorReadEndpointTests
             options.DefaultChallengeScheme = IdentityConstants.ApplicationScheme;
         }).AddScheme<AuthenticationSchemeOptions, TestAuthenticationHandler>(IdentityConstants.ApplicationScheme, _ => { })
           .AddScheme<AuthenticationSchemeOptions, TestAuthenticationHandler>(OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme, _ => { });
-        builder.Services.AddAuthorization();
+        builder.Services.AddAuthorization(options => options.AddPolicy("SwiftAidStaffApi", policy =>
+            policy.AddAuthenticationSchemes(IdentityConstants.ApplicationScheme,
+                OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme).RequireAuthenticatedUser()));
         builder.Services.AddSingleton<ICommunitySessionService>(service);
         builder.Services.AddSingleton<IWorkspaceAccessRequest>(access ?? new SyntheticWorkspaceAccessRequest());
         var app = builder.Build();
