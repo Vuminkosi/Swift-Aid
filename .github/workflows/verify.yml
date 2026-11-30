@@ -31,7 +31,7 @@ jobs:
       - name: Set up .NET SDK from global.json
         uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6
         with:
-          global-json-file: global.json
+          global-json-file: .github/ci/managed/global.json
 
       - name: Run repository bootstrap checks
         run: python3 -m unittest discover -s tests/bootstrap -v
@@ -54,14 +54,20 @@ jobs:
           REDIS_PASSWORD: local-validation-placeholder
         run: docker compose -f infra/compose.yml config --quiet
 
+      # The managed lockfiles use the 10.0.403 SDK patch. Leave Android on its own SDK setup.
+      - name: Select the managed SDK for this runner checkout
+        run: |
+          cp .github/ci/managed/global.json global.json
+          dotnet --version
+
       - name: Restore locked solution dependencies
-        run: dotnet restore SwiftAid.sln --locked-mode
+        run: dotnet restore SwiftAid.Managed.slnf --locked-mode
 
       - name: Build the solution
-        run: dotnet build SwiftAid.sln --configuration Release --no-restore
+        run: dotnet build SwiftAid.Managed.slnf --configuration Release --no-restore
 
       - name: Run solution tests
-        run: dotnet test SwiftAid.sln --configuration Release --no-build --no-restore
+        run: dotnet test SwiftAid.Managed.slnf --configuration Release --no-build --no-restore
 
   python-worker:
     name: Python worker checks

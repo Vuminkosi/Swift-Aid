@@ -1,0 +1,22 @@
+{
+  "solution": {
+    "path": "SwiftAid.sln",
+    "projects": [
+      "src\\SwiftAid.Contracts\\SwiftAid.Contracts.csproj",
+      "src\\SwiftAid.Domain\\SwiftAid.Domain.csproj",
+      "src\\SwiftAid.Application\\SwiftAid.Application.csproj",
+      "src\\SwiftAid.Infrastructure\\SwiftAid.Infrastructure.csproj",
+      "src\\SwiftAid.Intelligence\\SwiftAid.Intelligence.csproj",
+      "src\\SwiftAid.Gateway\\SwiftAid.Gateway.csproj",
+      "src\\SwiftAid.Client\\SwiftAid.Client.csproj",
+      "src\\SwiftAid.GuestIntake\\SwiftAid.GuestIntake.csproj",
+      "src\\SwiftAid.Browser\\SwiftAid.Browser.csproj",
+      "src\\SwiftAid.UI\\SwiftAid.UI.csproj",
+      "tests\\SwiftAid.Domain.Tests\\SwiftAid.Domain.Tests.csproj",
+      "tests\\SwiftAid.Application.Tests\\SwiftAid.Application.Tests.csproj",
+      "tests\\SwiftAid.Integration.Tests\\SwiftAid.Integration.Tests.csproj",
+      "tests\\SwiftAid.Client.Tests\\SwiftAid.Client.Tests.csproj",
+      "tests\\SwiftAid.Ui.Tests\\SwiftAid.Ui.Tests.csproj"
+    ]
+  }
+}
