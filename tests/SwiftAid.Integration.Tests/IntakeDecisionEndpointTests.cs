@@ -43,9 +43,7 @@ public sealed class IntakeDecisionEndpointTests
             candidate => candidate.RoutePattern.RawText == "/api/v1/intake/{id}/decisions");
 
         var authorization = Assert.Single(endpoint.Metadata.GetOrderedMetadata<IAuthorizeData>());
-        Assert.Equal(
-            string.Join(",", IdentityConstants.ApplicationScheme, OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme),
-            authorization.AuthenticationSchemes);
+        Assert.Equal("SwiftAidStaffApi", authorization.Policy);
         Assert.Equal(4096, endpoint.Metadata.GetMetadata<IRequestSizeLimitMetadata>()?.MaxRequestBodySize);
     }
 
@@ -375,7 +373,9 @@ internal sealed class TestDecisionHost : IAsyncDisposable
                 IdentityConstants.ApplicationScheme, _ => { })
             .AddScheme<AuthenticationSchemeOptions, TestAuthenticationHandler>(
                 OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme, _ => { });
-        builder.Services.AddAuthorization();
+        builder.Services.AddAuthorization(options => options.AddPolicy("SwiftAidStaffApi", policy =>
+            policy.AddAuthenticationSchemes(IdentityConstants.ApplicationScheme,
+                OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme).RequireAuthenticatedUser()));
 
         var service = new TestDecisionService(serviceStatus, throwPromotionUnavailable, promotedCaseId);
         var authorizer = new TestDecisionAuthorizer(authorized);
