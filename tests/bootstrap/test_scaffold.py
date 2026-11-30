@@ -1,5 +1,6 @@
 """Repository baseline checks for SwiftAid P0.1."""
 
+import json
 import re
 import unittest
 from pathlib import Path
@@ -8,6 +9,17 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class ScaffoldTests(unittest.TestCase):
+    def test_linux_solution_filter_excludes_only_the_native_app(self) -> None:
+        solution = (ROOT / "SwiftAid.sln").read_text(encoding="utf-8-sig")
+        projects = re.findall(
+            r'^Project\("[^"]+"\) = "[^"]+", "([^"]+\.csproj)",', solution, re.M
+        )
+        native_app = r"src\SwiftAid.Mobile\SwiftAid.Mobile.csproj"
+        self.assertIn(native_app, projects)
+        managed = json.loads((ROOT / "SwiftAid.Managed.slnf").read_text(encoding="utf-8"))["solution"]
+        self.assertEqual("SwiftAid.sln", managed["path"])
+        self.assertCountEqual([project for project in projects if project != native_app], managed["projects"])
+
     def test_required_projects_and_no_secret_defaults(self) -> None:
         required_paths = (
             "SwiftAid.sln",

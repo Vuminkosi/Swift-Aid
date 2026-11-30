@@ -368,9 +368,7 @@ public sealed class CaseMonitoringQueueTests
             candidate => candidate.RoutePattern.RawText == "/api/v1/cases/monitoring/queue");
 
         var authorization = Assert.Single(route.Metadata.GetOrderedMetadata<IAuthorizeData>());
-        Assert.Equal(
-            string.Join(",", IdentityConstants.ApplicationScheme, OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme),
-            authorization.AuthenticationSchemes);
+        Assert.Equal("SwiftAidStaffApi", authorization.Policy);
     }
 
     [Fact]
@@ -478,7 +476,9 @@ public sealed class CaseMonitoringQueueTests
                 IdentityConstants.ApplicationScheme, _ => { })
             .AddScheme<AuthenticationSchemeOptions, TestAuthenticationHandler>(
                 OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme, _ => { });
-        builder.Services.AddAuthorization();
+        builder.Services.AddAuthorization(options => options.AddPolicy("SwiftAidStaffApi", policy =>
+            policy.AddAuthenticationSchemes(IdentityConstants.ApplicationScheme,
+                OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme).RequireAuthenticatedUser()));
         // No ICaseMonitoringQueueQuery: the case command pipeline is disabled here.
         using var app = builder.Build();
         app.UseAuthentication();
@@ -867,7 +867,9 @@ public sealed class CaseMonitoringQueueTests
                     IdentityConstants.ApplicationScheme, _ => { })
                 .AddScheme<AuthenticationSchemeOptions, TestAuthenticationHandler>(
                     OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme, _ => { });
-            builder.Services.AddAuthorization();
+            builder.Services.AddAuthorization(options => options.AddPolicy("SwiftAidStaffApi", policy =>
+                policy.AddAuthenticationSchemes(IdentityConstants.ApplicationScheme,
+                    OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme).RequireAuthenticatedUser()));
             builder.Services.AddSingleton<ICaseMonitoringQueueQuery>(service);
             var app = builder.Build();
             app.UseAuthentication();

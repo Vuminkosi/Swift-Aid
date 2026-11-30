@@ -48,9 +48,7 @@ public sealed class IntakeCoordinationEndpointTests
         foreach (var route in routes)
         {
             var authorization = Assert.Single(route.Metadata.GetOrderedMetadata<IAuthorizeData>());
-            Assert.Equal(
-                string.Join(",", IdentityConstants.ApplicationScheme, OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme),
-                authorization.AuthenticationSchemes);
+            Assert.Equal("SwiftAidStaffApi", authorization.Policy);
         }
 
         var actions = Assert.Single(routes,
@@ -284,7 +282,9 @@ internal sealed class TestCoordinationHost : IAsyncDisposable
                 IdentityConstants.ApplicationScheme, _ => { })
             .AddScheme<AuthenticationSchemeOptions, TestAuthenticationHandler>(
                 OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme, _ => { });
-        builder.Services.AddAuthorization();
+        builder.Services.AddAuthorization(options => options.AddPolicy("SwiftAidStaffApi", policy =>
+            policy.AddAuthenticationSchemes(IdentityConstants.ApplicationScheme,
+                OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme).RequireAuthenticatedUser()));
 
         var service = new TestCoordinationService(serviceStatus, detail);
         var authorizer = new TestCoordinationAuthorizer(authorized);

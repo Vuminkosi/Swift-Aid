@@ -4,7 +4,6 @@ using SwiftAid.Client.Intake;
 using SwiftAid.Contracts.Geography;
 using SwiftAid.Contracts.Intake;
 using SwiftAid.Mobile.Services.Intake;
-using Xunit.Sdk;
 
 namespace SwiftAid.Client.Tests;
 
@@ -365,14 +364,9 @@ public sealed class EncryptedGuestAudioPersistenceTests
         Assert.Empty(secondRecord.AudioAssets ?? Array.Empty<GuestAudioAsset>());
     }
 
-    [Fact]
+    [WindowsFileSharingFact]
     public async Task UncertainDeleteCanBeRetriedAfterNewAudioStoreInstance()
     {
-        if (!OperatingSystem.IsWindows())
-        {
-            throw SkipException.ForSkip("The deterministic open-file deletion failure is supported by Windows file sharing semantics.");
-        }
-
         using var root = new TemporaryRoot();
         var keys = new TestInstallKeyStore();
         var submissions = new EncryptedGuestSubmissionStore(root.Path, keys);
@@ -406,6 +400,15 @@ public sealed class EncryptedGuestAudioPersistenceTests
         var retried = await retryWorker.RetryPendingAudioCleanupAsync();
         Assert.Equal(1, retried.Completed);
         Assert.Empty(await new EncryptedGuestAudioCleanupJournal(root.Path, keys).GetPendingAsync());
+    }
+
+    private sealed class WindowsFileSharingFactAttribute : FactAttribute
+    {
+        public WindowsFileSharingFactAttribute()
+        {
+            if (!OperatingSystem.IsWindows())
+                Skip = "The deterministic open-file deletion failure is supported by Windows file sharing semantics.";
+        }
     }
 
     private static GuestAudioCleanupIntent NewIntent() => new(

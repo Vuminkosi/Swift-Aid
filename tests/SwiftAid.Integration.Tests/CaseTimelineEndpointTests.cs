@@ -36,9 +36,7 @@ public sealed class CaseTimelineEndpointTests
             candidate => candidate.RoutePattern.RawText == "/api/v1/cases/{caseId:guid}/timeline");
 
         var authorization = Assert.Single(route.Metadata.GetOrderedMetadata<IAuthorizeData>());
-        Assert.Equal(
-            string.Join(",", IdentityConstants.ApplicationScheme, OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme),
-            authorization.AuthenticationSchemes);
+        Assert.Equal("SwiftAidStaffApi", authorization.Policy);
     }
 
     [Fact]
@@ -149,7 +147,9 @@ public sealed class CaseTimelineEndpointTests
                 IdentityConstants.ApplicationScheme, _ => { })
             .AddScheme<AuthenticationSchemeOptions, TestAuthenticationHandler>(
                 OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme, _ => { });
-        builder.Services.AddAuthorization();
+        builder.Services.AddAuthorization(options => options.AddPolicy("SwiftAidStaffApi", policy =>
+            policy.AddAuthenticationSchemes(IdentityConstants.ApplicationScheme,
+                OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme).RequireAuthenticatedUser()));
         // No ICaseTimelineQuery: the case command pipeline is disabled here.
         using var app = builder.Build();
         app.UseAuthentication();
@@ -210,7 +210,9 @@ internal sealed class TestTimelineHost : IAsyncDisposable
                 IdentityConstants.ApplicationScheme, _ => { })
             .AddScheme<AuthenticationSchemeOptions, TestAuthenticationHandler>(
                 OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme, _ => { });
-        builder.Services.AddAuthorization();
+        builder.Services.AddAuthorization(options => options.AddPolicy("SwiftAidStaffApi", policy =>
+            policy.AddAuthenticationSchemes(IdentityConstants.ApplicationScheme,
+                OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme).RequireAuthenticatedUser()));
 
         var service = new TestTimelineQuery(found);
         builder.Services.AddSingleton<ICaseTimelineQuery>(service);

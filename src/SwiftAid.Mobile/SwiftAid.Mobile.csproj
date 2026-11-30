@@ -1,6 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
     <TargetFrameworks>net10.0-android;net10.0-ios</TargetFrameworks>
+    <TargetFrameworks Condition="'$(SwiftAidAndroidOnly)' == 'true'">net10.0-android</TargetFrameworks>
+    <NuGetLockFilePath Condition="'$(SwiftAidAndroidOnly)' == 'true'">$(MSBuildProjectDirectory)/packages.android.lock.json</NuGetLockFilePath>
+    <!-- Keep older Android workload packs from appending the Windows host RID during restore. -->
+    <UseDefaultPublishRuntimeIdentifier Condition="'$(SwiftAidAndroidOnly)' == 'true'">false</UseDefaultPublishRuntimeIdentifier>
     <!-- Note for MacCatalyst:
             The default runtime is maccatalyst-x64, except in Release config, in which case the default is maccatalyst-x64;maccatalyst-arm64.
             When specifying both architectures, use the plural <RuntimeIdentifiers> instead of the singular <RuntimeIdentifier>.
